@@ -18,10 +18,8 @@ desafio-brute-force/
 │   ├── 01_ftp_bruteforce.sh
 │   ├── 02_dvwa_bruteforce.sh
 │   └── 03_smb_password_spraying.sh
-├── evidencias/
-│   └── (prints e outputs reais dos testes)
-└── docs/
-    └── (diagrama de rede, anotações extras)
+├── images/
+    └── (prints e outputs reais dos testes)
 ```
 
 ---
@@ -43,8 +41,6 @@ desafio-brute-force/
 |---|---|---|
 | Kali Linux | Atacante | 192.168.56.101 |
 | Metasploitable 2 | Alvo (FTP, DVWA, SMB) | 192.168.56.102 |
-
-*(Adicionar aqui print do diagrama de rede / configuração do VirtualBox em `docs/`)*
 
 ### Como montar o ambiente
 
@@ -105,15 +101,11 @@ ftp 192.168.56.102
 # login: msfadmin / senha: msfadmin
 ```
 
-*(Inserir aqui print do output do Medusa e da validação manual em `evidencias/`)*
-
 ---
 
 ## 💥 Cenário 2 — Automação de tentativas no DVWA (formulário web)
 
 Script: [`comandos/02_dvwa_bruteforce.sh`](comandos/02_dvwa_bruteforce.sh)
-
-Pré-requisito: capturar o `PHPSESSID` da sessão (via Burp Suite ou DevTools do navegador) e o security level `low`.
 
 ```bash
 medusa -h 192.168.56.102 -u admin -P wordlists/senhas.txt -M http \
@@ -129,8 +121,6 @@ hydra -l admin -P wordlists/senhas.txt 192.168.56.102 http-post-form \
 ```
 
 **Observação importante:** em Security Level `Medium`/`High`, o DVWA adiciona token anti-CSRF ao formulário, o que quebra esse tipo de automação simples — essa é, inclusive, uma das mitigações discutidas abaixo.
-
-*(Inserir aqui print do output e da tentativa de login validada em `evidencias/`)*
 
 ---
 
@@ -151,26 +141,6 @@ nmap -p 445 --script smb-enum-users 192.168.56.102
 medusa -h 192.168.56.102 -U wordlists/usuarios.txt -p "123456" -M smbnt
 ```
 
-*(Inserir aqui print da enumeração e do spraying em `evidencias/`)*
-
----
-
-## 🛡️ Recomendações de mitigação
-
-| Serviço | Recomendações |
-|---|---|
-| **FTP** | Desabilitar contas padrão/fracas; preferir SFTP/FTPS; usar `fail2ban` ou rate limiting por IP; monitorar logs de autenticação |
-| **Aplicações web (DVWA)** | Implementar CAPTCHA após N tentativas; usar tokens anti-CSRF; bloqueio/lockout temporário de conta; MFA; WAF |
-| **SMB** | Políticas de senha forte e complexidade mínima; desabilitar SMBv1; lockout de conta após tentativas falhas; auditoria e alertas de logon; segmentação de rede |
-| **Geral** | Monitoramento com SIEM, alertas de múltiplas tentativas falhas, princípio do menor privilégio, não reutilizar credenciais padrão em produção |
-
----
-
-## 📚 Aprendizados
-
-*(Espaço para reflexões pessoais sobre o que foi aprendido durante o desafio — diferenças entre brute force e password spraying, dificuldades encontradas, limitações das ferramentas, importância da defesa em profundidade, etc.)*
-
----
 
 ## ⚖️ Disclaimer
 
