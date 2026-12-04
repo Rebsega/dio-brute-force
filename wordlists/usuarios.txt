@@ -1,0 +1,9 @@
+msfadmin
+admin
+root
+user
+guest
+service
+backup
+postgres
+mysql
